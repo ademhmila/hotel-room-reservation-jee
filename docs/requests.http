@@ -1,0 +1,28 @@
+### 1. List Room Types
+GET http://localhost:8080/hotel-reservation/api/room-types
+
+### 2. Search Availability (Half-open dates)
+GET http://localhost:8080/hotel-reservation/api/availability?from=2026-07-01&to=2026-07-05&guests=2
+
+### 3. Create Reservation
+POST http://localhost:8080/hotel-reservation/api/reservations
+Content-Type: application/json
+
+{
+  "roomId": 3,
+  "checkIn": "2026-07-01",
+  "checkOut": "2026-07-05",
+  "guestsCount": 2,
+  "guestName": "Adem Hmila",
+  "guestEmail": "adem@example.com",
+  "guestPhone": "+216 20 000 000"
+}
+
+### 4. Get Reservation by Code (replace CODE)
+GET http://localhost:8080/hotel-reservation/api/reservations/HTL-REPLACEME
+
+### 5. Cancel Reservation (replace CODE)
+DELETE http://localhost:8080/hotel-reservation/api/reservations/HTL-REPLACEME
+
+### 6. Protected Housekeeping Endpoint (returns 401 without session)
+GET http://localhost:8080/hotel-reservation/api/housekeeping/tasks
