@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+out/
+*.mv.db
+*.trace.db
+*.h2.db
+.env
+*.local.properties
+.DS_Store
+Thumbs.db
