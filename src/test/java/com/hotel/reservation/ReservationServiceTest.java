@@ -13,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,6 +28,7 @@ class ReservationServiceTest {
     @Mock private ReservationRepository reservationRepository;
     @Mock private CleaningTaskRepository cleaningTaskRepository;
     @Mock private NotificationHubBean notificationHub;
+    @Mock private PaymentRepository paymentRepository;
 
     @InjectMocks
     private ReservationService reservationService;
@@ -94,5 +96,49 @@ class ReservationServiceTest {
         assertEquals(HousekeepingStatus.DIRTY, room.getHousekeepingStatus());
         verify(cleaningTaskRepository, times(1)).save(any(CleaningTask.class));
         verify(notificationHub, times(1)).notifyHousekeeping(eq("201"), anyString());
+    }
+
+    @Test
+    void confirmAndPay_whenHoldExpired_marksExpiredAndThrows409() {
+        Reservation res = new Reservation();
+        res.setConfirmationCode("HTL-EXP1234");
+        res.setStatus(ReservationStatus.PENDING_PAYMENT);
+        res.setPaymentStatus(PaymentStatus.UNPAID);
+        res.setExpiresAt(LocalDateTime.now().minusMinutes(2));
+
+        when(reservationRepository.findByConfirmationCode("HTL-EXP1234")).thenReturn(Optional.of(res));
+
+        BookingException ex = assertThrows(BookingException.class, () ->
+                reservationService.confirmAndPay("HTL-EXP1234", "CARD", "4242424242424242", "guest"));
+        assertEquals(409, ex.getStatusCode());
+        assertEquals(ReservationStatus.EXPIRED, res.getStatus());
+    }
+
+    @Test
+    void confirmAndPay_validCard_masksLast4AndConfirmsBooking() {
+        RoomType type = new RoomType("Suite", "Desc", 4, new BigDecimal("250.00"));
+        Room room = new Room("301", 3, type);
+        Guest guest = new Guest("Adem", "adem@test.com", "123");
+
+        Reservation res = new Reservation();
+        res.setConfirmationCode("HTL-PAY1234");
+        res.setRoom(room);
+        res.setGuest(guest);
+        res.setTotalPrice(new BigDecimal("500.00"));
+        res.setStatus(ReservationStatus.PENDING_PAYMENT);
+        res.setPaymentStatus(PaymentStatus.UNPAID);
+        res.setExpiresAt(LocalDateTime.now().plusMinutes(10));
+
+        when(reservationRepository.findByConfirmationCode("HTL-PAY1234")).thenReturn(Optional.of(res));
+        when(paymentRepository.save(any(Payment.class))).thenAnswer(i -> i.getArgument(0));
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(i -> i.getArgument(0));
+
+        Payment payment = reservationService.confirmAndPay("HTL-PAY1234", "CARD", "4242424242425678", "guest");
+
+        assertEquals("5678", payment.getCardLast4());
+        assertEquals(PaymentStatus.PAID, payment.getStatus());
+        assertEquals(ReservationStatus.CONFIRMED, res.getStatus());
+        assertEquals(PaymentStatus.PAID, res.getPaymentStatus());
+        assertNull(res.getExpiresAt());
     }
 }

@@ -11,6 +11,12 @@
         <class>com.hotel.reservation.model.Guest</class>
         <class>com.hotel.reservation.model.Reservation</class>
         <class>com.hotel.reservation.model.CleaningTask</class>
+        <class>com.hotel.reservation.model.Payment</class>
+        <class>com.hotel.reservation.model.Reclamation</class>
+        <class>com.hotel.reservation.model.SeasonalRate</class>
+        <class>com.hotel.reservation.model.Review</class>
+        <class>com.hotel.reservation.model.HotelSettings</class>
+        <class>com.hotel.reservation.model.AuditLog</class>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:mem:hoteltest;DB_CLOSE_DELAY=-1"/>
