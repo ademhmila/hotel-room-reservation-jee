@@ -1,9 +1,9 @@
 package com.hotel.reservation.web;
 
+import com.hotel.reservation.model.ReclamationCategory;
+import com.hotel.reservation.model.ReclamationPriority;
 import com.hotel.reservation.model.User;
-import com.hotel.reservation.service.BookingException;
-import com.hotel.reservation.service.HousekeepingService;
-import com.hotel.reservation.service.NotificationHubBean;
+import com.hotel.reservation.service.*;
 import jakarta.inject.Inject;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.servlet.ServletException;
@@ -20,37 +20,56 @@ public class HousekeepingDashboardServlet extends HttpServlet {
     @Inject
     private NotificationHubBean notificationHub;
 
+    @Inject
+    private RoomService roomService;
+
+    @Inject
+    private ReclamationService reclamationService;
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("activeTasks", housekeepingService.listActiveTasks());
         req.setAttribute("completedTasks", housekeepingService.listRecentCompleted());
         req.setAttribute("notifications", notificationHub.getRecentNotifications());
+        req.setAttribute("rooms", roomService.listAllRooms());
+        req.setAttribute("categories", ReclamationCategory.values());
+        req.setAttribute("priorities", ReclamationPriority.values());
         req.getRequestDispatcher("/WEB-INF/views/housekeeping-dashboard.jsp").forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String action = req.getParameter("action");
-        String taskIdParam = req.getParameter("taskId");
-        User currentUser = (User) req.getSession().getAttribute("currentUser");
+        HttpSession session = req.getSession();
+        User currentUser = (User) session.getAttribute("currentUser");
 
         try {
-            Long taskId = Long.parseLong(taskIdParam);
             if ("claim".equals(action)) {
+                Long taskId = Long.parseLong(req.getParameter("taskId"));
                 housekeepingService.claimTask(taskId, currentUser.getId());
-                req.getSession().setAttribute("flashSuccess", "Task claimed! Room is now CLEANING.");
+                session.setAttribute("flashSuccess", "Task claimed! Room is now CLEANING.");
             } else if ("complete".equals(action)) {
+                Long taskId = Long.parseLong(req.getParameter("taskId"));
                 housekeepingService.completeTask(taskId, currentUser.getId());
-                req.getSession().setAttribute("flashSuccess", "Cleaning completed! Room is now READY for check-in.");
+                session.setAttribute("flashSuccess", "Cleaning completed! Room is now READY for check-in.");
+            } else if ("reportIssue".equals(action)) {
+                Long roomId = Long.parseLong(req.getParameter("roomId"));
+                ReclamationCategory category = ReclamationCategory.valueOf(req.getParameter("category"));
+                ReclamationPriority priority = ReclamationPriority.valueOf(req.getParameter("priority"));
+                String title = req.getParameter("title");
+                String description = req.getParameter("description");
+                boolean markOos = "true".equals(req.getParameter("markOutOfService"));
+                reclamationService.submitInternal(roomId, category, priority, title, description, markOos, currentUser);
+                session.setAttribute("flashSuccess", "Maintenance reclamation reported.");
             } else {
-                req.getSession().setAttribute("flashError", "Unknown action.");
+                session.setAttribute("flashError", "Unknown action.");
             }
         } catch (BookingException e) {
-            req.getSession().setAttribute("flashError", e.getMessage());
+            session.setAttribute("flashError", e.getMessage());
         } catch (OptimisticLockException e) {
-            req.getSession().setAttribute("flashError", "Conflict: another housekeeper just claimed this room.");
-        } catch (NumberFormatException e) {
-            req.getSession().setAttribute("flashError", "Invalid task ID.");
+            session.setAttribute("flashError", "Conflict: another housekeeper just claimed this room.");
+        } catch (Exception e) {
+            session.setAttribute("flashError", "Invalid request parameters.");
         }
 
         resp.sendRedirect(req.getContextPath() + "/housekeeping/dashboard");

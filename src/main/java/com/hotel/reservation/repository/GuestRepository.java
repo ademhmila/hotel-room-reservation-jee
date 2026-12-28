@@ -25,6 +25,14 @@ public class GuestRepository {
         return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
     }
 
+    public Optional<Guest> findByUserId(Long userId) {
+        List<Guest> results = em.createQuery(
+                        "SELECT g FROM Guest g WHERE g.userAccount.id = :userId", Guest.class)
+                .setParameter("userId", userId)
+                .getResultList();
+        return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
+    }
+
     public Guest save(Guest guest) {
         if (guest.getId() == null) {
             em.persist(guest);

@@ -1,6 +1,7 @@
 package com.hotel.reservation.web;
 
 import com.hotel.reservation.model.Reservation;
+import com.hotel.reservation.model.User;
 import com.hotel.reservation.service.BookingException;
 import com.hotel.reservation.service.ReservationService;
 import jakarta.inject.Inject;
@@ -26,11 +27,15 @@ public class BookingServlet extends HttpServlet {
             String guestName = req.getParameter("guestName");
             String guestEmail = req.getParameter("guestEmail");
             String guestPhone = req.getParameter("guestPhone");
+            String specialRequests = req.getParameter("specialRequests");
 
-            Reservation reservation = reservationService.createReservation(
-                    roomId, checkIn, checkOut, guests, guestName, guestEmail, guestPhone);
+            HttpSession session = req.getSession(false);
+            User currentUser = session != null ? (User) session.getAttribute("currentUser") : null;
 
-            // Post/Redirect/Get (PRG)
+            Reservation reservation = reservationService.createAdvanceReservation(
+                    roomId, checkIn, checkOut, guests, guestName, guestEmail, guestPhone, specialRequests, currentUser);
+
+            // Post/Redirect/Get (PRG) to confirmation & online payment page
             resp.sendRedirect(req.getContextPath() + "/reservation?code=" + reservation.getConfirmationCode() + "&created=true");
         } catch (BookingException e) {
             req.getSession().setAttribute("flashError", e.getMessage());

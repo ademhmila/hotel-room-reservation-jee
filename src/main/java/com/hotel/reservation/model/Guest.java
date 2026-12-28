@@ -21,6 +21,10 @@ public class Guest {
     @Column(nullable = false, length = 30)
     private String phone;
 
+    @OneToOne
+    @JoinColumn(name = "user_id", unique = true)
+    private User userAccount;
+
     @OneToMany(mappedBy = "guest")
     private List<Reservation> reservations = new ArrayList<>();
 
@@ -46,4 +50,7 @@ public class Guest {
 
     public List<Reservation> getReservations() { return reservations; }
     public void setReservations(List<Reservation> reservations) { this.reservations = reservations; }
+
+    public User getUserAccount() { return userAccount; }
+    public void setUserAccount(User userAccount) { this.userAccount = userAccount; }
 }

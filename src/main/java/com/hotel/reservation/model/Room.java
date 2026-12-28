@@ -24,6 +24,9 @@ public class Room {
     @Column(name = "housekeeping_status", nullable = false, length = 20)
     private HousekeepingStatus housekeepingStatus = HousekeepingStatus.READY;
 
+    @Column(name = "image_url", length = 255)
+    private String imageUrl;
+
     @Version
     private Long version;
 
@@ -53,4 +56,15 @@ public class Room {
 
     public Long getVersion() { return version; }
     public void setVersion(Long version) { this.version = version; }
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
+    @Transient
+    public String getEffectiveImageUrl() {
+        if (imageUrl != null && !imageUrl.isBlank()) {
+            return imageUrl;
+        }
+        return roomType != null ? roomType.getImageUrl() : null;
+    }
 }

@@ -30,8 +30,8 @@ public class HousekeepingResource {
         if (user == null) {
             throw new BookingException("Authentication required.", 401);
         }
-        if (user.getRole() != Role.HOUSEKEEPING && user.getRole() != Role.ADMIN) {
-            throw new BookingException("Housekeeping or Admin role required.", 403);
+        if (user.getRole() != Role.HOUSEKEEPING && user.getRole() != Role.MANAGER && user.getRole() != Role.ADMIN) {
+            throw new BookingException("Housekeeping, Manager, or Admin role required.", 403);
         }
         return user;
     }

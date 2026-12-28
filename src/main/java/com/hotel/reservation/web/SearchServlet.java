@@ -1,19 +1,19 @@
 package com.hotel.reservation.web;
 
 import com.hotel.reservation.model.Room;
-import com.hotel.reservation.service.BookingException;
-import com.hotel.reservation.service.BookingSessionBean;
-import com.hotel.reservation.service.ReservationService;
-import com.hotel.reservation.service.RoomService;
+import com.hotel.reservation.service.*;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet(urlPatterns = {"", "/search"})
 public class SearchServlet extends HttpServlet {
@@ -25,11 +25,17 @@ public class SearchServlet extends HttpServlet {
     private ReservationService reservationService;
 
     @Inject
+    private ReviewService reviewService;
+
+    @Inject
     private BookingSessionBean bookingSession;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("roomTypes", roomService.listAllRoomTypes());
+        req.setAttribute("rooms", roomService.listAllRooms());
+        req.setAttribute("reviews", reviewService.listApproved());
+        req.setAttribute("avgRating", String.format("%.1f", reviewService.getAverageRating()));
 
         String fromParam = req.getParameter("from");
         String toParam = req.getParameter("to");
@@ -44,7 +50,13 @@ public class SearchServlet extends HttpServlet {
                 List<Room> available = reservationService.searchAvailableRooms(checkIn, checkOut, guests);
                 bookingSession.rememberSearch(checkIn, checkOut, guests);
 
+                Map<Long, BigDecimal> roomPrices = new HashMap<>();
+                for (Room room : available) {
+                    roomPrices.put(room.getId(), reservationService.calculateTotalPrice(checkIn, checkOut, room.getRoomType()));
+                }
+
                 req.setAttribute("availableRooms", available);
+                req.setAttribute("roomPrices", roomPrices);
                 req.setAttribute("checkIn", checkIn);
                 req.setAttribute("checkOut", checkOut);
                 req.setAttribute("guests", guests);
@@ -54,6 +66,10 @@ public class SearchServlet extends HttpServlet {
             } catch (BookingException e) {
                 req.setAttribute("error", e.getMessage());
             }
+        } else if (bookingSession.getLastCheckIn() != null && bookingSession.getLastCheckOut() != null) {
+            req.setAttribute("checkIn", bookingSession.getLastCheckIn());
+            req.setAttribute("checkOut", bookingSession.getLastCheckOut());
+            req.setAttribute("guests", bookingSession.getLastGuestsCount());
         }
 
         req.getRequestDispatcher("/WEB-INF/views/index.jsp").forward(req, resp);

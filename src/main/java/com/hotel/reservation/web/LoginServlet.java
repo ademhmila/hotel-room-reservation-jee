@@ -29,7 +29,7 @@ public class LoginServlet extends HttpServlet {
 
         Optional<User> userOpt = authService.authenticate(username, password);
         if (userOpt.isEmpty()) {
-            req.setAttribute("error", "Invalid username or password.");
+            req.setAttribute("error", "Invalid username, password, or inactive account.");
             req.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(req, resp);
             return;
         }
@@ -44,10 +44,17 @@ public class LoginServlet extends HttpServlet {
         newSession.setAttribute("currentUser", user);
         newSession.setAttribute("csrfToken", UUID.randomUUID().toString());
 
-        if (user.getRole() == Role.ADMIN) {
+        Role role = user.getRole();
+        if (role == Role.ADMIN) {
             resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
-        } else if (user.getRole() == Role.HOUSEKEEPING) {
+        } else if (role == Role.MANAGER) {
+            resp.sendRedirect(req.getContextPath() + "/manager/dashboard");
+        } else if (role == Role.HOUSEKEEPING) {
             resp.sendRedirect(req.getContextPath() + "/housekeeping/dashboard");
+        } else if (role == Role.MAINTENANCE) {
+            resp.sendRedirect(req.getContextPath() + "/maintenance/dashboard");
+        } else if (role == Role.GUEST) {
+            resp.sendRedirect(req.getContextPath() + "/guest/portal");
         } else {
             resp.sendRedirect(req.getContextPath() + "/staff/dashboard");
         }

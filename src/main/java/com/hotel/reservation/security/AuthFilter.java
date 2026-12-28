@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
-@WebFilter(urlPatterns = {"/staff/*", "/housekeeping/*", "/admin/*"})
+@WebFilter(urlPatterns = {"/staff/*", "/housekeeping/*", "/admin/*", "/manager/*", "/maintenance/*", "/guest/*"})
 public class AuthFilter implements Filter {
 
     @Override
@@ -33,12 +33,24 @@ public class AuthFilter implements Filter {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Admin role required.");
             return;
         }
-        if (path.startsWith("/staff") && role != Role.STAFF && role != Role.ADMIN) {
-            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Staff role required.");
+        if (path.startsWith("/manager") && role != Role.MANAGER && role != Role.ADMIN) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Manager or Admin role required.");
             return;
         }
-        if (path.startsWith("/housekeeping") && role != Role.HOUSEKEEPING && role != Role.ADMIN) {
-            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Housekeeping role required.");
+        if (path.startsWith("/staff") && role != Role.STAFF && role != Role.MANAGER && role != Role.ADMIN) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Staff, Manager, or Admin role required.");
+            return;
+        }
+        if (path.startsWith("/housekeeping") && role != Role.HOUSEKEEPING && role != Role.MANAGER && role != Role.ADMIN) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Housekeeping, Manager, or Admin role required.");
+            return;
+        }
+        if (path.startsWith("/maintenance") && role != Role.MAINTENANCE && role != Role.MANAGER && role != Role.ADMIN) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Maintenance, Manager, or Admin role required.");
+            return;
+        }
+        if (path.startsWith("/guest") && role != Role.GUEST && role != Role.ADMIN) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Guest account required.");
             return;
         }
 

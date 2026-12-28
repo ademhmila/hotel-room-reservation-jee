@@ -21,7 +21,7 @@ public class CleaningTaskRepository {
     public List<CleaningTask> findActiveTasks() {
         return em.createQuery(
                         "SELECT t FROM CleaningTask t " +
-                                "JOIN FETCH t.room r JOIN FETCH r.roomType " +
+                                "JOIN FETCH t.room JOIN FETCH t.room.roomType " +
                                 "LEFT JOIN FETCH t.assignedTo " +
                                 "WHERE t.status <> :completed " +
                                 "ORDER BY t.createdAt ASC", CleaningTask.class)
@@ -32,7 +32,7 @@ public class CleaningTaskRepository {
     public List<CleaningTask> findRecentCompleted() {
         return em.createQuery(
                         "SELECT t FROM CleaningTask t " +
-                                "JOIN FETCH t.room r " +
+                                "JOIN FETCH t.room " +
                                 "LEFT JOIN FETCH t.assignedTo " +
                                 "WHERE t.status = :completed " +
                                 "ORDER BY t.completedAt DESC", CleaningTask.class)

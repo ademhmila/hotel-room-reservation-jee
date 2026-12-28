@@ -25,6 +25,12 @@ public class RoomType {
     @Column(name = "nightly_rate", nullable = false, precision = 10, scale = 2)
     private BigDecimal nightlyRate;
 
+    @Column(name = "image_url", length = 255)
+    private String imageUrl;
+
+    @Column(length = 255)
+    private String amenities;
+
     @OneToMany(mappedBy = "roomType")
     private List<Room> rooms = new ArrayList<>();
 
@@ -54,4 +60,10 @@ public class RoomType {
 
     public List<Room> getRooms() { return rooms; }
     public void setRooms(List<Room> rooms) { this.rooms = rooms; }
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
+    public String getAmenities() { return amenities; }
+    public void setAmenities(String amenities) { this.amenities = amenities; }
 }
