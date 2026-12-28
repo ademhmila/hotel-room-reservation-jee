@@ -99,6 +99,36 @@ class ReservationIntegrationTest {
     }
 
     @Test
+    void fullyBookedRange_availabilitySearchReturnsEmptyList() {
+        List<Room> freeDuringBookedRange = em.createQuery(
+                        "SELECT r FROM Room r JOIN FETCH r.roomType " +
+                                "WHERE r.id = :roomId " +
+                                "AND r.roomType.capacity >= :guestsCount " +
+                                "AND r.housekeepingStatus <> :outOfService " +
+                                "AND NOT EXISTS (" +
+                                "   SELECT res FROM Reservation res " +
+                                "   WHERE res.room = r " +
+                                "   AND res.status <> :cancelled " +
+                                "   AND res.status <> :expired " +
+                                "   AND (res.status <> :pendingPayment OR res.expiresAt > :now) " +
+                                "   AND res.checkInDate < :checkOut " +
+                                "   AND res.checkOutDate > :checkIn" +
+                                ")", Room.class)
+                .setParameter("roomId", room.getId())
+                .setParameter("guestsCount", 2)
+                .setParameter("outOfService", HousekeepingStatus.OUT_OF_SERVICE)
+                .setParameter("cancelled", ReservationStatus.CANCELLED)
+                .setParameter("expired", ReservationStatus.EXPIRED)
+                .setParameter("pendingPayment", ReservationStatus.PENDING_PAYMENT)
+                .setParameter("now", LocalDateTime.now())
+                .setParameter("checkIn", LocalDate.of(2026, 7, 10))
+                .setParameter("checkOut", LocalDate.of(2026, 7, 15))
+                .getResultList();
+
+        assertEquals(0, freeDuringBookedRange.size());
+    }
+
+    @Test
     void expiredPendingPaymentHold_doesNotBlockAvailability() {
         em.getTransaction().begin();
         Guest guest = new Guest("Hold Guest", "hold@test.com", "999");

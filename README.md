@@ -54,24 +54,25 @@ Grand Horizon Hotel is a full-stack Jakarta EE 11 reservation, online checkout, 
 
 ## Running in Production (PostgreSQL)
 1. Install the PostgreSQL JDBC driver module in WildFly and configure `java:jboss/datasources/HotelProdDS` with credentials stored in server configuration / environment variables.
-2. Initialize the PostgreSQL schema using [schema-postgres.sql](file:///c:/Users/ADEM/Desktop/hotel-room-reservation-jee/src/main/resources/db/schema-postgres.sql) (`prod` profile sets `hibernate.hbm2ddl.auto=validate`).
+2. Initialize the PostgreSQL schema using [`src/main/resources/db/schema-postgres.sql`](src/main/resources/db/schema-postgres.sql) (`prod` profile sets `hibernate.hbm2ddl.auto=validate`).
 3. Build the production WAR and disable demo seed credentials via `-Dhotel.seed.enabled=false`:
    ```bash
    mvn clean package -Pprod
    ```
-4. Deploy `target/hotel-reservation.war` and verify against `PRODUCTION_CHECKLIST.md`.
+4. Deploy `target/hotel-reservation.war` and verify against [`PRODUCTION_CHECKLIST.md`](PRODUCTION_CHECKLIST.md).
 
 ## Tests (`mvn test`)
 - `ReservationServiceTest`: Protects night-based pricing, inverted/same-day range rejection (`400`), dirty-room check-in blocking (`409`), checkout-to-cleaning task creation, and simulated payment confirmation / hold expiration (`409`).
-- `ReservationIntegrationTest`: Runs real JPA/JPQL queries against H2 verifying same-day turnover (`0` overlap), overlapping/enclosing date conflicts, expired `PENDING_PAYMENT` hold exclusion, and 2-thread concurrent booking under `PESSIMISTIC_WRITE` (`1` winner, `1` conflict).
+- `ReservationIntegrationTest`: Runs real JPA/JPQL queries against H2 verifying same-day turnover (`0` overlap), overlapping/enclosing date conflicts, fully booked availability search (`0` rooms), expired `PENDING_PAYMENT` hold exclusion, and 2-thread concurrent booking under `PESSIMISTIC_WRITE` (`1` winner, `1` conflict).
 - `HotelResourceTest`: Exercises JAX-RS `HotelResource` status codes (`201`, `400`, `204`).
 - `ProtectedResourceAuthTest`: Verifies server-side `401` and `403` enforcement on protected REST resources (`HousekeepingResource`, `AdminResource`).
 
 ## API & Documentation
-- REST API Contract: [docs/api.md](file:///c:/Users/ADEM/Desktop/hotel-room-reservation-jee/docs/api.md) (and runnable collection in [docs/requests.http](file:///c:/Users/ADEM/Desktop/hotel-room-reservation-jee/docs/requests.http))
-- ER Diagram & Schema: [docs/erd.md](file:///c:/Users/ADEM/Desktop/hotel-room-reservation-jee/docs/erd.md)
-- Security Notes: [docs/security.md](file:///c:/Users/ADEM/Desktop/hotel-room-reservation-jee/docs/security.md)
-- Production Checklist: [PRODUCTION_CHECKLIST.md](file:///c:/Users/ADEM/Desktop/hotel-room-reservation-jee/PRODUCTION_CHECKLIST.md)
+- REST API Contract: [`docs/api.md`](docs/api.md) (and runnable collection in [`docs/requests.http`](docs/requests.http))
+- ER Diagram & Schema: [`docs/erd.md`](docs/erd.md)
+- Security Notes: [`docs/security.md`](docs/security.md)
+- Production Checklist: [`PRODUCTION_CHECKLIST.md`](PRODUCTION_CHECKLIST.md)
+- AI Usage Disclosure: [`AI_USAGE.md`](AI_USAGE.md)
 
 ## Known Limitations
 - Online card payments and guest/concierge notifications are simulated locally; no external PSP or SMTP server is integrated.
