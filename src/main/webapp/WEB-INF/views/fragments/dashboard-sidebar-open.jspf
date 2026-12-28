@@ -1,0 +1,123 @@
+<script>
+    try {
+        if (window.matchMedia('(min-width: 1024px)').matches && sessionStorage.getItem('gh_sidebar_collapsed') === '1') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
+    } catch (e) {}
+</script>
+<header class="dash-topbar">
+    <div class="dash-topbar-left">
+        <button id="sidebar-toggle-btn"
+                class="sidebar-toggle-btn"
+                type="button"
+                aria-label="Toggle navigation sidebar"
+                aria-controls="pms-sidebar"
+                aria-expanded="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+        <a class="site-brand" href="${pageContext.request.contextPath}/">
+            <span class="brand-mark" aria-hidden="true">GH</span>
+            <span><c:out value="${empty siteSettings.hotelName ? 'Grand Horizon Hotel' : siteSettings.hotelName}"/></span>
+        </a>
+        <span id="pms-live-clock" class="dash-clock" aria-hidden="true"></span>
+    </div>
+    <div class="header-user">
+        <a class="btn btn-outline-light" href="${pageContext.request.contextPath}/">Public Site</a>
+        <span class="user-pill">
+            <span><c:out value="${sessionScope.currentUser.fullName}"/></span>
+            <span class="user-role"><c:out value="${sessionScope.currentUser.role}"/></span>
+        </span>
+        <form class="inline-action-form" method="post" action="${pageContext.request.contextPath}/logout">
+            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}"/>
+            <button class="btn btn-outline-light" type="submit">Logout</button>
+        </form>
+    </div>
+</header>
+
+<div class="pms-shell">
+    <aside id="pms-sidebar" class="pms-sidebar" aria-label="Operations Navigation">
+        <div class="pms-sidebar-scroller">
+            <nav class="pms-sidebar-sheet" aria-label="Dashboard Menu">
+                <div class="sidebar-drawer-header">
+                    <span class="site-brand">
+                        <span class="brand-mark" aria-hidden="true">GH</span>
+                        <span>Operations Menu</span>
+                    </span>
+                    <button id="sidebar-close-btn" class="sidebar-close-btn" type="button" aria-label="Close navigation menu" autofocus>&times;</button>
+                </div>
+
+                <div>
+                    <div class="sidebar-group-title">Workspaces</div>
+                    <ul class="sidebar-list">
+                        <c:if test="${sessionScope.currentUser.role == 'ADMIN' || sessionScope.currentUser.role == 'MANAGER' || sessionScope.currentUser.role == 'STAFF'}">
+                            <li>
+                                <a class="sidebar-link" href="${pageContext.request.contextPath}/staff/dashboard"
+                                   <c:if test="${activeNav == 'staff'}">aria-current="page"</c:if>>
+                                    <span class="sidebar-link-main">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+                                        <span>Front Desk</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </c:if>
+                        <c:if test="${sessionScope.currentUser.role == 'ADMIN' || sessionScope.currentUser.role == 'MANAGER' || sessionScope.currentUser.role == 'HOUSEKEEPING'}">
+                            <li>
+                                <a class="sidebar-link" href="${pageContext.request.contextPath}/housekeeping/dashboard"
+                                   <c:if test="${activeNav == 'housekeeping'}">aria-current="page"</c:if>>
+                                    <span class="sidebar-link-main">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v6"/><path d="M6 12h12l-1 8H7l-1-8Z"/></svg>
+                                        <span>Housekeeping</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </c:if>
+                        <c:if test="${sessionScope.currentUser.role == 'ADMIN' || sessionScope.currentUser.role == 'MANAGER' || sessionScope.currentUser.role == 'MAINTENANCE'}">
+                            <li>
+                                <a class="sidebar-link" href="${pageContext.request.contextPath}/maintenance/dashboard"
+                                   <c:if test="${activeNav == 'maintenance'}">aria-current="page"</c:if>>
+                                    <span class="sidebar-link-main">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-3 3-2-2 2-2Z"/></svg>
+                                        <span>Maintenance</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </c:if>
+                        <c:if test="${sessionScope.currentUser.role == 'ADMIN' || sessionScope.currentUser.role == 'MANAGER'}">
+                            <li>
+                                <a class="sidebar-link" href="${pageContext.request.contextPath}/manager/dashboard"
+                                   <c:if test="${activeNav == 'manager'}">aria-current="page"</c:if>>
+                                    <span class="sidebar-link-main">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>
+                                        <span>Revenue &amp; Manager</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </c:if>
+                        <c:if test="${sessionScope.currentUser.role == 'ADMIN'}">
+                            <li>
+                                <a class="sidebar-link" href="${pageContext.request.contextPath}/admin/dashboard"
+                                   <c:if test="${activeNav == 'admin'}">aria-current="page"</c:if>>
+                                    <span class="sidebar-link-main">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                                        <span>Admin Control</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </c:if>
+                        <c:if test="${sessionScope.currentUser.role == 'GUEST'}">
+                            <li>
+                                <a class="sidebar-link" href="${pageContext.request.contextPath}/guest/portal"
+                                   <c:if test="${activeNav == 'guest'}">aria-current="page"</c:if>>
+                                    <span class="sidebar-link-main">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                        <span>My Stays</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </c:if>
+                    </ul>
+                </div>

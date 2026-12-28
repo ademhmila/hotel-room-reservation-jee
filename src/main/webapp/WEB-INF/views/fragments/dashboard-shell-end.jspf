@@ -1,0 +1,29 @@
+    </main>
+</div>
+
+<dialog id="confirmActionDialog" class="room-modal" closedby="any" aria-labelledby="confirm-dialog-title">
+    <div class="modal-header">
+        <h1 id="confirm-dialog-title">Confirm Action</h1>
+        <form method="dialog">
+            <button class="btn btn-outline-light" type="submit" aria-label="Close confirmation">&times;</button>
+        </form>
+    </div>
+    <div class="modal-body">
+        <p id="confirm-dialog-message" class="room-card-desc" style="font-size: 1rem; color: var(--text-primary);"></p>
+    </div>
+    <div class="modal-footer">
+        <form method="dialog">
+            <button class="btn btn-primary btn-sm" type="submit" autofocus>Keep As Is</button>
+        </form>
+        <button id="confirm-dialog-proceed" class="btn btn-danger btn-sm" type="button">Yes, Proceed</button>
+    </div>
+</dialog>
+
+<a class="back-to-top no-print" href="#top" aria-label="Back to top">&#8593; Top</a>
+
+<footer class="site-footer">
+    <c:out value="${empty siteSettings.hotelName ? 'Grand Horizon Hotel' : siteSettings.hotelName}"/> &mdash;
+    <c:out value="${empty footerLabel ? 'Hospitality Operations' : footerLabel}"/>
+</footer>
+
+<script defer src="${pageContext.request.contextPath}/assets/js/pms-ui.js"></script>
